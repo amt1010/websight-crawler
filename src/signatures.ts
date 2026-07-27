@@ -1,5 +1,5 @@
-import { SIGNATURES } from './signatures.data';
-import type { DetectedIntegration } from './types';
+import { SIGNATURES } from './signatures.data.js';
+import type { DetectedIntegration } from './types.js';
 
 export function matchSignatures(urls: string[], ownHost: string): DetectedIntegration[] {
   const byName = new Map<string, DetectedIntegration>();

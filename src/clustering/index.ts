@@ -1,6 +1,6 @@
-import type { PageRecord, Cluster } from '../types';
-import { classifyPathPattern } from '../urlUtils';
-import { fingerprintSimilarity } from './domFingerprint';
+import type { PageRecord, Cluster } from '../types.js';
+import { classifyPathPattern } from '../urlUtils.js';
+import { fingerprintSimilarity } from './domFingerprint.js';
 
 const SAME_GROUP_THRESHOLD = 0.85;
 const CROSS_GROUP_MERGE_THRESHOLD = 0.95;

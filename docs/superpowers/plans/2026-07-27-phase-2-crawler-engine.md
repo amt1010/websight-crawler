@@ -114,7 +114,7 @@ websight-crawler/
     "target": "ES2022",
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
-    "lib": ["ES2022"],
+    "lib": ["ES2022", "DOM"],
     "outDir": "dist",
     "rootDir": "src",
     "strict": true,
@@ -539,8 +539,8 @@ export const SIGNATURES: Signature[] = [
 - [ ] **Step 4: Write `src/signatures.ts`**
 
 ```ts
-import { SIGNATURES } from './signatures.data';
-import type { DetectedIntegration } from './types';
+import { SIGNATURES } from './signatures.data.js';
+import type { DetectedIntegration } from './types.js';
 
 export function matchSignatures(urls: string[], ownHost: string): DetectedIntegration[] {
   const byName = new Map<string, DetectedIntegration>();
@@ -779,9 +779,9 @@ Expected: FAIL — `src/clustering/index.ts` does not exist.
 - [ ] **Step 3: Write the implementation**
 
 ```ts
-import type { PageRecord, Cluster } from '../types';
-import { classifyPathPattern } from '../urlUtils';
-import { fingerprintSimilarity } from './domFingerprint';
+import type { PageRecord, Cluster } from '../types.js';
+import { classifyPathPattern } from '../urlUtils.js';
+import { fingerprintSimilarity } from './domFingerprint.js';
 
 const SAME_GROUP_THRESHOLD = 0.85;
 const CROSS_GROUP_MERGE_THRESHOLD = 0.95;
@@ -1203,10 +1203,10 @@ Expected: FAIL — `src/crawlQueue.ts` does not exist.
 - [ ] **Step 3: Write the implementation**
 
 ```ts
-import type { PageRecord } from './types';
-import { CrawlAbortedError } from './types';
-import type { RobotsChecker } from './robots';
-import { isSameHost, normalizeUrl } from './urlUtils';
+import type { PageRecord } from './types.js';
+import { CrawlAbortedError } from './types.js';
+import type { RobotsChecker } from './robots.js';
+import { isSameHost, normalizeUrl } from './urlUtils.js';
 
 export interface VisitFn {
   (url: string): Promise<{
@@ -1358,7 +1358,7 @@ Expected: FAIL — `src/output.ts` does not exist.
 
 ```ts
 import { writeFile } from 'node:fs/promises';
-import type { CrawlResult } from './types';
+import type { CrawlResult } from './types.js';
 
 export function defaultOutputPath(domain: string): string {
   const safe = domain.replace(/[^a-z0-9.-]/gi, '_');
@@ -1443,13 +1443,13 @@ Expected: FAIL — `src/crawl.ts` does not exist.
 
 ```ts
 import { chromium } from 'playwright';
-import type { CrawlOptions, CrawlResult } from './types';
-import { fetchRobots } from './robots';
-import { runCrawlQueue } from './crawlQueue';
-import { visitPage } from './pageVisitor';
-import { computeDomFingerprint } from './clustering/domFingerprint';
-import { buildClusters } from './clustering';
-import { matchSignatures } from './signatures';
+import type { CrawlOptions, CrawlResult } from './types.js';
+import { fetchRobots } from './robots.js';
+import { runCrawlQueue } from './crawlQueue.js';
+import { visitPage } from './pageVisitor.js';
+import { computeDomFingerprint } from './clustering/domFingerprint.js';
+import { buildClusters } from './clustering/index.js';
+import { matchSignatures } from './signatures.js';
 
 const DEFAULT_OPTIONS: CrawlOptions = {
   maxPages: 50,
@@ -1553,10 +1553,10 @@ Expected: FAIL — `src/cli.ts` does not exist.
 ```ts
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
-import { crawl } from './crawl';
-import { writeCrawlResult, defaultOutputPath } from './output';
-import { CrawlAbortedError } from './types';
-import type { CrawlOptions } from './types';
+import { crawl } from './crawl.js';
+import { writeCrawlResult, defaultOutputPath } from './output.js';
+import { CrawlAbortedError } from './types.js';
+import type { CrawlOptions } from './types.js';
 
 export interface ParsedCliArgs {
   domain: string;
