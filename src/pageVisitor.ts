@@ -1,4 +1,4 @@
-import type { Browser } from 'playwright';
+import type { Browser, BrowserContext } from 'playwright';
 
 export interface VisitResult {
   url: string;
@@ -11,12 +11,14 @@ export interface VisitResult {
 }
 
 export async function visitPage(browser: Browser, url: string, rootHost: string): Promise<VisitResult> {
-  const context = await browser.newContext();
-  const page = await context.newPage();
+  let context: BrowserContext | undefined;
   const requestUrls: string[] = [];
-  page.on('request', (req) => requestUrls.push(req.url()));
 
   try {
+    context = await browser.newContext();
+    const page = await context.newPage();
+    page.on('request', (req) => requestUrls.push(req.url()));
+
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
 
@@ -45,6 +47,6 @@ export async function visitPage(browser: Browser, url: string, rootHost: string)
       scriptSrcs: [],
     };
   } finally {
-    await context.close();
+    if (context) await context.close();
   }
 }
