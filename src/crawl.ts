@@ -14,8 +14,12 @@ const DEFAULT_OPTIONS: CrawlOptions = {
 };
 
 export async function crawl(domain: string, options: Partial<CrawlOptions> = {}): Promise<CrawlResult> {
-  const opts = { ...DEFAULT_OPTIONS, ...options };
-  const seedUrl = domain.startsWith('http') ? domain : `https://${domain}`;
+  const opts: CrawlOptions = {
+    maxPages: options.maxPages ?? DEFAULT_OPTIONS.maxPages,
+    maxDepth: options.maxDepth ?? DEFAULT_OPTIONS.maxDepth,
+    delayMs: options.delayMs ?? DEFAULT_OPTIONS.delayMs,
+  };
+  const seedUrl = /^https?:\/\//i.test(domain) ? domain : `https://${domain}`;
   const rootHost = new URL(seedUrl).host;
 
   const robots = await fetchRobots(seedUrl);
@@ -45,6 +49,6 @@ export async function crawl(domain: string, options: Partial<CrawlOptions> = {})
       errors,
     };
   } finally {
-    await browser.close();
+    await browser.close().catch(() => {});
   }
 }
