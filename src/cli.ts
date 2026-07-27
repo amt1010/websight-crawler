@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { parseArgs } from 'node:util';
+import { pathToFileURL } from 'node:url';
 import { crawl } from './crawl.js';
 import { writeCrawlResult, defaultOutputPath } from './output.js';
 import { CrawlAbortedError } from './types.js';
@@ -65,6 +66,6 @@ async function main() {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   main();
 }
