@@ -1,0 +1,4 @@
+node_modules/
+dist/
+crawl-*.json
+test-output.json
