@@ -74,4 +74,16 @@ describe('runCrawlQueue', () => {
       )
     ).rejects.toThrow(CrawlAbortedError);
   });
+
+  it('aborts with CrawlAbortedError when the seed is disallowed by robots.txt', async () => {
+    const robots = { isAllowed: () => false };
+    await expect(
+      runCrawlQueue(
+        'http://example.com/',
+        { maxPages: 10, maxDepth: 5, delayMs: 0, rootHost: 'example.com', robots },
+        fakeVisit({ 'http://example.com/': { links: [] } }),
+        () => ({})
+      )
+    ).rejects.toThrow(CrawlAbortedError);
+  });
 });

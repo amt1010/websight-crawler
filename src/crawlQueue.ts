@@ -33,6 +33,11 @@ export async function runCrawlQueue(
   computeFingerprint: (html: string) => Record<string, number>
 ): Promise<PageRecord[]> {
   const seed = normalizeUrl(seedUrl);
+
+  if (!options.robots.isAllowed(seed)) {
+    throw new CrawlAbortedError(`Seed page ${seed} is disallowed by robots.txt`);
+  }
+
   const visited = new Set<string>();
   const queue: { url: string; depth: number }[] = [{ url: seed, depth: 0 }];
   const pages: PageRecord[] = [];
