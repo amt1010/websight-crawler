@@ -14,3 +14,10 @@ database, job queue, or API server — see the design spec in
     npm run typecheck   # tsc --noEmit
     npm test            # vitest run
     npm run crawl -- <domain> [--max-pages N] [--max-depth N] [--out path]
+
+## Status
+
+Automated: `npm test` covers url utilities, robots.txt handling, signature
+detection, DOM fingerprinting/clustering, and an end-to-end crawl against a
+local fixture server. Real-domain crawling (`npm run crawl -- <domain>`) is
+manual-only per the Phase 2 design spec — not part of CI.
