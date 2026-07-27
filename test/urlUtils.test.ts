@@ -20,6 +20,9 @@ describe('normalizeUrl', () => {
   it('keeps root path as a single slash', () => {
     expect(normalizeUrl('http://example.com')).toBe('http://example.com/');
   });
+  it('returns invalid url unchanged', () => {
+    expect(normalizeUrl('not a valid url')).toBe('not a valid url');
+  });
 });
 
 describe('classifyPathPattern', () => {

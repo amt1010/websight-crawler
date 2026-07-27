@@ -11,12 +11,16 @@ export function isSameHost(url: string, rootHost: string): boolean {
 }
 
 export function normalizeUrl(url: string): string {
-  const u = new URL(url);
-  u.hash = '';
-  if (u.pathname.length > 1 && u.pathname.endsWith('/')) {
-    u.pathname = u.pathname.slice(0, -1);
+  try {
+    const u = new URL(url);
+    u.hash = '';
+    if (u.pathname.length > 1 && u.pathname.endsWith('/')) {
+      u.pathname = u.pathname.slice(0, -1);
+    }
+    return u.toString();
+  } catch {
+    return url;
   }
-  return u.toString();
 }
 
 export function classifyPathPattern(pathname: string): string {
