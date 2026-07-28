@@ -14,6 +14,8 @@ export interface PageRecord {
   requestUrls: string[];
   scriptSrcs: string[];
   domFingerprint: Record<string, number>;
+  html: string;
+  screenshot: Buffer;
 }
 
 export interface DetectedIntegration {
