@@ -8,5 +8,9 @@ export function defaultOutputPath(domain: string): string {
 }
 
 export async function writeCrawlResult(result: CrawlResult, outPath: string): Promise<void> {
-  await writeFile(outPath, JSON.stringify(result, null, 2), 'utf-8');
+  const forOutput = {
+    ...result,
+    pages: result.pages.map(({ html, screenshot, ...rest }) => rest),
+  };
+  await writeFile(outPath, JSON.stringify(forOutput, null, 2), 'utf-8');
 }

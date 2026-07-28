@@ -7,8 +7,24 @@ const allowAll = { isAllowed: () => true };
 function fakeVisit(pages: Record<string, { links: string[] }>) {
   return async (url: string) => {
     const page = pages[url];
-    if (!page) return { status: 'error' as const, error: 'not found', html: '', links: [], requestUrls: [], scriptSrcs: [] };
-    return { status: 'ok' as const, html: '<html></html>', links: page.links, requestUrls: [], scriptSrcs: [] };
+    if (!page)
+      return {
+        status: 'error' as const,
+        error: 'not found',
+        html: '',
+        screenshot: Buffer.alloc(0),
+        links: [],
+        requestUrls: [],
+        scriptSrcs: [],
+      };
+    return {
+      status: 'ok' as const,
+      html: '<html></html>',
+      screenshot: Buffer.alloc(0),
+      links: page.links,
+      requestUrls: [],
+      scriptSrcs: [],
+    };
   };
 }
 
@@ -30,6 +46,26 @@ describe('runCrawlQueue', () => {
     expect(urls).toContain('http://example.com/a');
     expect(urls).toContain('http://example.com/b');
     expect(urls).not.toContain('http://example.com/a/deep');
+  });
+
+  it('carries html and screenshot through to PageRecord', async () => {
+    const screenshotBuf = Buffer.from('fake-png-bytes');
+    const visit = async () => ({
+      status: 'ok' as const,
+      html: '<html>hi</html>',
+      screenshot: screenshotBuf,
+      links: [],
+      requestUrls: [],
+      scriptSrcs: [],
+    });
+    const pages = await runCrawlQueue(
+      'http://example.com/',
+      { maxPages: 10, maxDepth: 1, delayMs: 0, rootHost: 'example.com', robots: allowAll },
+      visit,
+      () => ({})
+    );
+    expect(pages[0].html).toBe('<html>hi</html>');
+    expect(pages[0].screenshot).toBe(screenshotBuf);
   });
 
   it('stops at maxPages', async () => {

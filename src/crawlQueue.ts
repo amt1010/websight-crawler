@@ -8,6 +8,7 @@ export interface VisitFn {
     status: 'ok' | 'error';
     error?: string;
     html: string;
+    screenshot: Buffer;
     links: string[];
     requestUrls: string[];
     scriptSrcs: string[];
@@ -70,6 +71,8 @@ export async function runCrawlQueue(
       requestUrls: result.requestUrls,
       scriptSrcs: result.scriptSrcs,
       domFingerprint: result.status === 'ok' ? computeFingerprint(result.html) : {},
+      html: result.html,
+      screenshot: result.screenshot,
     });
 
     if (result.status === 'ok') {
