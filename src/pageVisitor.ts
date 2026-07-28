@@ -5,6 +5,7 @@ export interface VisitResult {
   status: 'ok' | 'error';
   error?: string;
   html: string;
+  screenshot: Buffer;
   links: string[];
   requestUrls: string[];
   scriptSrcs: string[];
@@ -23,6 +24,7 @@ export async function visitPage(browser: Browser, url: string, rootHost: string)
     await page.waitForLoadState('networkidle', { timeout: 3000 }).catch(() => {});
 
     const html = await page.content();
+    const screenshot = await page.screenshot({ fullPage: true });
 
     const hrefs = await page.$$eval('a[href]', (els) => els.map((el) => (el as HTMLAnchorElement).href));
     const links = hrefs.filter((href) => {
@@ -35,13 +37,14 @@ export async function visitPage(browser: Browser, url: string, rootHost: string)
 
     const scriptSrcs = await page.$$eval('script[src]', (els) => els.map((el) => (el as HTMLScriptElement).src));
 
-    return { url, status: 'ok', html, links, requestUrls, scriptSrcs };
+    return { url, status: 'ok', html, screenshot, links, requestUrls, scriptSrcs };
   } catch (err) {
     return {
       url,
       status: 'error',
       error: err instanceof Error ? err.message : String(err),
       html: '',
+      screenshot: Buffer.alloc(0),
       links: [],
       requestUrls,
       scriptSrcs: [],

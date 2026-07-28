@@ -31,9 +31,23 @@ describe('visitPage', () => {
     expect(result.scriptSrcs).toContain('https://maps.googleapis.com/maps/api/js?key=test');
   });
 
+  it('captures a full-page screenshot', async () => {
+    const rootHost = new URL(fixture.url).host;
+    const result = await visitPage(browser, `${fixture.url}/`, rootHost);
+    expect(result.status).toBe('ok');
+    expect(Buffer.isBuffer(result.screenshot)).toBe(true);
+    expect(result.screenshot.length).toBeGreaterThan(0);
+    // PNG magic bytes
+    expect(result.screenshot.subarray(0, 8)).toEqual(
+      Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+    );
+  });
+
   it('returns an error result when the page cannot be reached', async () => {
     const result = await visitPage(browser, 'http://127.0.0.1:9/', '127.0.0.1:9');
     expect(result.status).toBe('error');
     expect(result.error).toBeTruthy();
+    expect(Buffer.isBuffer(result.screenshot)).toBe(true);
+    expect(result.screenshot.length).toBe(0);
   }, 20000);
 });
