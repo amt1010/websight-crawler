@@ -12,6 +12,14 @@ export interface ParsedCliArgs {
   outPath?: string;
 }
 
+function parsePositiveInt(value: string, flagName: string): number {
+  const n = Number(value);
+  if (!Number.isFinite(n) || n <= 0) {
+    throw new Error(`Invalid value for --${flagName}: "${value}" (must be a positive number)`);
+  }
+  return n;
+}
+
 export function parseCliArgs(argv: string[]): ParsedCliArgs {
   const { positionals, values } = parseArgs({
     args: argv,
@@ -31,8 +39,8 @@ export function parseCliArgs(argv: string[]): ParsedCliArgs {
   return {
     domain,
     options: {
-      ...(values['max-pages'] ? { maxPages: Number(values['max-pages']) } : {}),
-      ...(values['max-depth'] ? { maxDepth: Number(values['max-depth']) } : {}),
+      ...(values['max-pages'] ? { maxPages: parsePositiveInt(values['max-pages'], 'max-pages') } : {}),
+      ...(values['max-depth'] ? { maxDepth: parsePositiveInt(values['max-depth'], 'max-depth') } : {}),
     },
     outPath: values.out,
   };

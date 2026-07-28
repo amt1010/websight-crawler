@@ -17,4 +17,16 @@ describe('parseCliArgs', () => {
   it('throws when no domain is given', () => {
     expect(() => parseCliArgs([])).toThrow();
   });
+
+  it('throws when --max-pages is not numeric', () => {
+    expect(() => parseCliArgs(['example.com', '--max-pages', 'notanumber'])).toThrow();
+  });
+
+  it('throws when --max-depth is not numeric', () => {
+    expect(() => parseCliArgs(['example.com', '--max-depth', 'notanumber'])).toThrow();
+  });
+
+  it('throws when --max-pages is non-positive', () => {
+    expect(() => parseCliArgs(['example.com', '--max-pages', '0'])).toThrow();
+  });
 });
