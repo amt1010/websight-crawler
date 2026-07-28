@@ -368,7 +368,126 @@ git commit -m "fix: exclude per-page html and screenshot from CLI JSON output"
 
 ---
 
-### Task 4: Version bump, README update, full verification
+### Task 4: Add a package entry point so this repo is consumable as a dependency
+
+`websight-data` (Phase 3's data/queue/storage repo) depends on
+`websight-crawler` as a git dependency and does `import { crawl } from
+'websight-crawler'` / `import type { CrawlResult, CrawlOptions } from
+'websight-crawler'`. Right now `package.json` has no `main`, `types`, or
+`exports` field and there's no `src/index.ts` — nothing resolves. This task
+fixes that.
+
+**Files:**
+- Create: `src/index.ts`
+- Modify: `package.json`
+- Test: `test/index.test.ts`
+
+**Interfaces:**
+- Produces: the package's public surface — `crawl`, `CrawlAbortedError`,
+  and the types `CrawlOptions`, `CrawlResult`, `PageRecord`, `Cluster`,
+  `DetectedIntegration` — importable as `from 'websight-crawler'` once this
+  package is installed as a dependency elsewhere (i.e. from `websight-data`).
+
+- [ ] **Step 1: Write the failing test**
+
+`test/index.test.ts`:
+
+```ts
+import { describe, it, expect } from 'vitest';
+import { crawl, CrawlAbortedError } from '../src/index.js';
+
+describe('package entry point', () => {
+  it('exports crawl and CrawlAbortedError', () => {
+    expect(typeof crawl).toBe('function');
+    expect(typeof CrawlAbortedError).toBe('function');
+  });
+});
+```
+
+- [ ] **Step 2: Run test to verify it fails**
+
+Run: `npm test -- index`
+Expected: FAIL — `src/index.ts` doesn't exist, import error.
+
+- [ ] **Step 3: Create `src/index.ts`**
+
+```ts
+export { crawl } from './crawl.js';
+export { CrawlAbortedError } from './types.js';
+export type { CrawlOptions, CrawlResult, PageRecord, Cluster, DetectedIntegration } from './types.js';
+```
+
+- [ ] **Step 4: Update `package.json`**
+
+Add `main`, `types`, `exports`, and `files` fields, and a `prepare` script
+so a fresh git-dependency install builds `dist/` automatically (npm runs
+`prepare` for git dependencies on install):
+
+```json
+{
+  "name": "websight-crawler",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
+  "bin": { "websight-crawl": "./dist/cli.js" },
+  "scripts": {
+    "prepare": "npm run build",
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "crawl": "tsx src/cli.ts"
+  },
+  "dependencies": {
+    "cheerio": "^1.0.0",
+    "playwright": "^1.48.0",
+    "robots-parser": "^3.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.9.0",
+    "typescript": "^5.6.3",
+    "tsx": "^4.19.2",
+    "vitest": "^2.1.4"
+  }
+}
+```
+
+Note `"private": false` — a git dependency install works either way, but
+`private: true` is misleading now that another repo depends on this one.
+Keep every other field (name, engines, dependencies, etc.) exactly as it
+already was; only the fields listed above are new or changed.
+
+- [ ] **Step 5: Run tests and build to verify**
+
+Run: `npm test -- index`
+Expected: PASS.
+
+Run: `npm run build`
+Expected: succeeds, produces `dist/index.js` and `dist/index.d.ts`.
+
+Run: `node --input-type=module -e "import { crawl } from './dist/index.js'; console.log(typeof crawl)"`
+Expected: prints `function`.
+
+- [ ] **Step 6: Commit**
+
+```bash
+git add src/index.ts package.json
+git commit -m "feat: add package entry point for consumption as a dependency"
+```
+
+---
+
+### Task 5: Version bump, README update, full verification
 
 **Files:**
 - Modify: `package.json`
