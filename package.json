@@ -1,11 +1,21 @@
 {
   "name": "websight-crawler",
   "version": "0.1.0",
-  "private": true,
+  "private": false,
   "type": "module",
   "engines": { "node": ">=20" },
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": ["dist"],
   "bin": { "websight-crawl": "./dist/cli.js" },
   "scripts": {
+    "prepare": "npm run build",
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
